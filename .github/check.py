@@ -60,6 +60,11 @@ run("run.py", "voice", "align", "take.wav", fails="estimate" in voice)
 with open("audio/vo.json") as f:
     after = json.load(f)
 moved = [(w, a, b) for a, (w, b) in zip(times, after["words"]) if abs(a - b) >= 0.15]
+if "estimate" not in voice:   # a word after a mark must start where a pause in the sound ends
+    said = voice["words"]
+    late = [(said[k][0], said[k][1]) for k in range(1, len(said)) if said[k - 1][0][-1] in ",.?!" and min(abs(said[k][1] - end) for _, end in after["quiet"]) > 0.2]
+    if late:
+        problems.append(f"words that do not start after a pause: {late}, pauses {after['quiet']}")
 if moved:
     problems.append(f"align moved words of the same recording: {moved}, pauses {after['quiet']}")
 

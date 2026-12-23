@@ -7,7 +7,7 @@ The computer's voice reads the text and reports where each of its words starts: 
 espeak-ng. Without a voice, scratch writes silence with estimated times, and align refuses. To align, both recordings become sound
 fingerprints (MFCC), dynamic time warping lays one over the other, and the word times are carried across.
 """
-import ctypes, json, os, re, subprocess, sys, tempfile, wave
+import concurrent.futures, ctypes, json, os, re, subprocess, sys, tempfile, wave
 import numpy as np
 sys.dont_write_bytecode = True
 ENGINE = os.path.dirname(os.path.abspath(__file__))
@@ -83,7 +83,25 @@ def mac(text, wav):
             raise NoVoice(f"{e}. Apple's command line tools are needed: xcode-select --install")
     said = ask([marks, text, wav])
     rate, size = float(re.search(r"RATE ([\d.]+)", said)[1]), float(re.search(r"BYTES ([\d.]+)", said)[1])
-    return {int(p): int(b) / size / rate for b, p in re.findall(r"^W (\d+) (\d+)", said, re.M)}
+    return {int(p): int(b) / size / rate for b, p in re.findall(r"^W (\d+) (\d+)", said, re.M)} or by_word(text, wav, marks)
+
+
+def by_word(text, wav, marks):
+    """macOS 26 speaks but does not report the words: each word is spoken alone, and the row of them is laid over the sentence."""
+    row, at, begin, found = [], 0, {}, list(re.finditer(r"\S+", text))
+    with concurrent.futures.ThreadPoolExecutor(8) as pool:   # speaking one takes about a second, nearly all of it waiting
+        list(pool.map(lambda m: ask([marks, m[0], f"{wav}.{m.start()}.wav"]), found))
+    for m in found:
+        x = pcm(f"{wav}.{m.start()}.wav")
+        loud = np.nonzero(np.abs(x) > 0.004)[0]
+        if not len(loud):
+            return {}
+        x = np.append(x[loud[0]:loud[-1] + 1], np.zeros(RATE // 5 * (m[0][-1] in ",.:;?!"), np.float32))
+        begin[m.start()] = at / HOP
+        at += len(x)
+        row.append(x)
+    path, _ = warp(prints(np.concatenate(row)), prints(pcm(wav)))
+    return {p: float(np.interp(k, np.arange(len(path)), path)) * HOP / RATE for p, k in begin.items()}
 
 
 def windows(text, wav):
@@ -156,7 +174,7 @@ def spoken(speak):
             part = pcm(tmp + "/v.wav") if when else []
             heard = [when[p] for p in sorted(when)]
             if not heard or heard != sorted(heard) or len(set(heard)) < 0.8 * len(heard) or heard[-1] >= len(part) / RATE:
-                raise NoVoice(f"the voice gave no usable word times for: {line}")
+                raise NoVoice(f"the voice gave no usable word times ({len(heard)} words, the last at {max(heard, default=0):.2f} of {len(part) / RATE:.2f} s) for: {line}")
             start += [at + when[min(when, key=lambda p: abs(p - s))] for s in spots]
             words += line.split()
             parts.append(part)
