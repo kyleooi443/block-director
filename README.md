@@ -21,7 +21,6 @@ It uses the open [Agent Skills](https://agentskills.io) format, so it is made fo
 
 | | Notes |
 |---|---|
-| A Mac | The kit has only been tested on a Mac (Apple silicon, 8 GB of memory, macOS 27). It uses Mac tools and paths and does not run on Windows or Linux as it is. |
 | An AI coding agent that supports [Agent Skills](https://agentskills.io) | It must be able to run commands and look at pictures. |
 | [Blender 5.2](https://www.blender.org/download/) | Tested with 5.2.0, in the Applications folder. |
 | [Google Chrome](https://www.google.com/chrome/) | In the Applications folder. It draws the captions, faces, signs and thumbnail. |
