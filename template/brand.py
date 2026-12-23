@@ -10,7 +10,7 @@ FACTS = "fiction"                     # "true": every claim needs a source, inve
 OPENING = None                        # how every film starts, with the changing parts in CAPITALS: "One day in PLACE, SOMETHING GOES WRONG."
 PHRASES = []                          # lines that return in every film, and where they stand: ["Second sentence: ..."]
 
-# Captions. A font must be installed on this Mac, or Chrome quietly takes another one. A font name with a digit needs 'single quotes' inside the text.
+# Captions. A font must be installed on this computer, or Chrome quietly takes the next one in the list. A font name with a digit needs 'single quotes' inside the text.
 # Write every colour as # and six digits.
 CAPTION = dict(font="Arial, Helvetica", weight=700, size=86,   # pixels in a 1080 x 1920 film; 60 to 110 fits
                colour="#FFFFFF", outline=7, outline_colour="#111111",

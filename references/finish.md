@@ -8,7 +8,7 @@ Test one `film still` a place, then `film half PLACE` for each. `animatic cut ha
 
 ## Voice
 
-Use the voice in `brand.py` (`VOICE`, `VOICE_SERVICE`). If it is `None`, ask: their own recording (free, and the most personal), or a voice service they already use. Record the whole script in one take, numbers written as spoken. A service costs the user's credits: say how many characters, and ask first. The user signs in; never type a password. Save the take in `audio/vo/`, then `sh run.sh voice align take.mp3` and `animatic timing`. The film plays it `SPEED` times faster (`brand.py`); keep it at 1.25 or less, and at 1 for a calm film.
+Use the voice in `brand.py` (`VOICE`, `VOICE_SERVICE`). If it is `None`, ask: their own recording (free, and the most personal), or a voice service they already use. Record the whole script in one take, numbers written as spoken. A service costs the user's credits: say how many characters, and ask first. The user signs in; never type a password. Save the take in `audio/vo/`, then `python3 run.py voice align take.mp3` and `animatic timing`. The film plays it `SPEED` times faster (`brand.py`); keep it at 1.25 or less, and at 1 for a calm film.
 
 Read the rules of the voice service and the user's plan before the upload. For example, ElevenLabs' free plan allowed no commercial use and asked for "elevenlabs.io" or "11.ai" in the video's title (checked 2026-12-17). Put such a line in `CREDITS`, and say it again before the films earn money. The scratch voice (`voice scratch`) is only for timing.
 
@@ -19,11 +19,11 @@ Read the rules of the voice service and the user's plan before the upload. For e
 - `MUSIC`: one light tune. It stops dead with the big stop, trips over bad news, is gone for the quiet moment. Silence is the strongest effect: `HUSH`.
 - 24 recordings are in `audio/sfx`, logged in `assets/ASSETS.md`. CC BY ones need credit in the description: gravel.mp3, koto.ogg, sneaky.mp3; the exact lines are in `audio/sfx/CREDITS.md`. More from Wikimedia Commons, after a yes.
 
-`sh run.sh sound` prints the five half seconds in which the voice stands out least: keep them at 6 dB or more. A tune or room tone shorter than its place in the film repeats from its start; for a clean join give a second `MUSIC` row.
+`python3 run.py sound` prints the five half seconds in which the voice stands out least: keep them at 6 dB or more. A tune or room tone shorter than its place in the film repeats from its start; for a clean join give a second `MUSIC` row.
 
 ## Full render
 
-Time one `film look` picture a place, multiply by the frames, and tell the user the hours. An 85-second film (2538 pictures) took about six on a Mac with 8 GB. Ask them to keep the Mac plugged in and awake. Run it in the background, place after place; it goes on where it stopped. Record and time the final voice first: full pictures are bound to one timing, and the engine refuses to mix two. Then `animatic cut full`, `sound`, `animatic cut full` again, `scan full`. Look at one picture of every shot, then send the finished film: `film/preview-full.mp4`.
+Time one `film look` picture a place, multiply by the frames, and tell the user the hours. An 85-second film (2538 pictures) took about six on a computer with 8 GB of memory. Ask them to keep the computer plugged in and awake. Run it in the background, place after place; it goes on where it stopped. Record and time the final voice first: full pictures are bound to one timing, and the engine refuses to mix two. Then `animatic cut full`, `sound`, `animatic cut full` again, `scan full`. Look at one picture of every shot, then send the finished film: `film/preview-full.mp4`.
 
 ## Thumbnail and upload text
 

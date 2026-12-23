@@ -1,8 +1,8 @@
 """Finds pictures that flash: one or two frames that differ from both neighbours while those two are alike.
 
-    sh run.sh scan half        (or full)
+    python3 run.py scan half        (or full)
 """
-import os, subprocess, sys, tempfile
+import os, subprocess, sys
 import numpy as np
 sys.dont_write_bytecode = True
 ENGINE = os.path.dirname(os.path.abspath(__file__))
@@ -19,11 +19,12 @@ def flashes(x):
 def main(size):
     folder = os.path.join(ROOT, "film", size)
     names = sorted(n for n in os.listdir(folder) if n.endswith(".jpg") and ".part" not in n)
-    with tempfile.NamedTemporaryFile("w", suffix=".txt") as t:
-        t.write("".join(f"file '{os.path.join(folder, n)}'\n" for n in names))
-        t.flush()
-        raw = subprocess.run(["ffmpeg", "-v", "error", "-f", "concat", "-safe", "0", "-i", t.name, "-vf", f"scale={W}:{H}:flags=area", "-fps_mode", "passthrough", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
-                             capture_output=True, stdin=subprocess.DEVNULL, check=True).stdout
+    names_file = os.path.join(ROOT, "film", "scan.txt")
+    with open(names_file, "w") as f:
+        f.write("".join(f"file '{size}/{n}'\n" for n in names))   # seen from the list's own folder
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-f", "concat", "-safe", "0", "-i", names_file, "-vf", f"scale={W}:{H}:flags=area", "-fps_mode", "passthrough", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                         capture_output=True, stdin=subprocess.DEVNULL, check=True).stdout
+    os.remove(names_file)
     x = np.frombuffer(raw, np.uint8).reshape(-1, W * H * 3).astype(np.float32)
     assert len(x) == len(names), (len(x), len(names))
     bad = flashes(x)
@@ -38,4 +39,4 @@ if __name__ == "__main__":
     t[7] += 60
     t[12:14] += 60
     assert flashes(t) == [7, 12]
-    main(sys.argv[1])
+    main(sys.argv[sys.argv.index("--") + 1])

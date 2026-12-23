@@ -1,8 +1,8 @@
 """Timing, storyboard table and cutting. The shots themselves are in shots.py.
 
-    sh run.sh animatic timing       cuts the narration together, writes animatic/timing.json and storyboard.md
-    sh run.sh animatic cut          animatic/animatic.mp4 and animatic/storyboard.jpg, from the rough pictures
-    sh run.sh animatic cut half     film/preview-half.mp4, from the half-size pictures (cut full: film/preview-full.mp4)
+    python3 run.py animatic timing       cuts the narration together, writes animatic/timing.json and storyboard.md
+    python3 run.py animatic cut          animatic/animatic.mp4 and animatic/storyboard.jpg, from the rough pictures
+    python3 run.py animatic cut half     film/preview-half.mp4, from the half-size pictures (cut full: film/preview-full.mp4)
 
 The words come from audio/vo.json, which voice.py makes from the scratch voice or from the real recording.
 """
@@ -27,6 +27,8 @@ def narration():
     d, rate = json.load(open(os.path.join(HERE, "audio", "vo.json"))), 48000
     raw = array.array("h", subprocess.run(["ffmpeg", "-v", "error", "-i", os.path.join(HERE, "audio", "vo", d["take"]), "-f", "s16le", "-ac", "1", "-ar", str(rate), "-"],
                                           capture_output=True, stdin=subprocess.DEVNULL, check=True).stdout)
+    if d.get("estimate"):
+        print("ESTIMATE: there is no voice, so the word times are only a guess")
     assert [w for w, _ in d["words"]] == [w for x in LINES if isinstance(x, str) for w in x.split()], "the script changed after the recording"
     holds, n = {}, 0
     for x in LINES:
@@ -97,7 +99,14 @@ Times come from the recorded narration. Each shot starts on a spoken word.
             if s["scene"] == sc:
                 c = [str(s["n"]), f"{k['f0'] / FPS:.1f}–{k['f1'] / FPS:.1f}", line_of(s)] + [s[x] or "none" for x in ("action", "object", "size", "angle", "camera", "face", "out", "sound")]
                 out.append("| " + " | ".join(c) + " |")
-    open(os.path.join(HERE, "storyboard.md"), "w").write("\n".join(out) + "\n")
+    open(os.path.join(HERE, "storyboard.md"), "w", encoding="utf-8").write("\n".join(out) + "\n")
+
+
+def link(src, dst):
+    try:
+        os.link(src, dst)
+    except OSError:   # not every disk has links, and one file can have only so many
+        shutil.copyfile(src, dst)
 
 
 def name(f):
@@ -165,7 +174,7 @@ def cut(size=None):
         for f in range(round(c[0] * FPS), min(total, round((min(n[0], c[2]) if n else c[2]) * FPS))):
             per[f] = paths[c[1]]
     for f, p in enumerate(per):
-        os.symlink(p, os.path.join(seq, f"{f:05d}.png"))
+        link(p, os.path.join(seq, f"{f:05d}.png"))
     wav = os.path.join(OUT, "voice.wav")
     A.run(["ffmpeg", "-y", "-v", "error", "-i", os.path.join(OUT, "vo", "fast.wav"), "-af", f"aformat=channel_layouts=stereo,apad,atrim=0:{total / FPS:.3f},loudnorm=I=-14:TP=-1.5,aresample=48000", wav])
     mix = os.path.join(HERE, "audio", "mix.wav")   # sound.py makes it from voice.wav
@@ -190,7 +199,7 @@ def cut(size=None):
             if not os.path.exists(os.path.join(pics, x)):
                 i = bisect.bisect(have, (at, ""))
                 x = min(have[max(0, i - 1):i + 1], key=lambda h: abs(h[0] - at))[1]
-            os.symlink(os.path.join(pics, x), os.path.join(shown, f"{f:05d}.jpg"))
+            link(os.path.join(pics, x), os.path.join(shown, f"{f:05d}.jpg"))
         pics = shown
     missing = [f for f in range(total) if not os.path.exists(os.path.join(pics, f"{f:05d}.jpg"))]
     assert not missing, f"{len(missing)} pictures missing, first {missing[0]}"
@@ -203,7 +212,7 @@ def cut(size=None):
     if size:
         return
     middle = os.path.join(OUT, "middle.txt")
-    open(middle, "w").write("".join(f"file '{OUT}/frames/{(s['f0'] + s['f1']) // 2:05d}.jpg'\n" for s in k["shots"]))
+    open(middle, "w").write("".join(f"file 'frames/{(s['f0'] + s['f1']) // 2:05d}.jpg'\n" for s in k["shots"]))
     A.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", middle, "-vf", f"scale=216:384,tile=8x{-(-len(k['shots']) // 8)}:padding=4:color=white", "-frames:v", "1", "-q:v", "3", os.path.join(OUT, "storyboard.jpg")])
     os.remove(middle)
 

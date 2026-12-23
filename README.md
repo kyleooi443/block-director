@@ -22,37 +22,66 @@ It uses the open [Agent Skills](https://agentskills.io) format, so it is made fo
 | | Notes |
 |---|---|
 | An AI coding agent that supports [Agent Skills](https://agentskills.io) | It must be able to run commands and look at pictures. |
-| [Blender 5.2](https://www.blender.org/download/) | Tested with 5.2.0, in the Applications folder. |
-| [Google Chrome](https://www.google.com/chrome/) | In the Applications folder. It draws the captions, faces, signs and thumbnail. |
-| ffmpeg | With [Homebrew](https://brew.sh): `brew install ffmpeg` |
-| Apple's command line tools | `xcode-select --install`. They also bring Python 3. |
+| [Blender 5.2](https://www.blender.org/download/releases/5-2/) | Tested with 5.2.0. |
+| [Google Chrome](https://www.google.com/chrome/) | It draws the captions, faces, signs and thumbnail. Microsoft Edge or Chromium works too. |
+| [ffmpeg](https://ffmpeg.org/download.html) | It cuts the film and mixes the sound. |
+| [Python 3](https://www.python.org/downloads/) | 3.9 or newer. |
+| A computer voice | For the timing before the real voice is recorded. English Windows has one; the commands below add what macOS and Linux need. |
 | Disk space | 81 MB for the textures, plus up to 100 MB for each film before its pictures are rendered. |
+
+**macOS**, with [Homebrew](https://brew.sh). The last line installs Apple's command line tools, which the timing voice needs.
+
+```sh
+brew install --cask blender@lts google-chrome
+brew install ffmpeg
+xcode-select --install
+```
+
+**Windows**, in PowerShell. Open a new window afterwards.
+
+```powershell
+winget install -e --id BlenderFoundation.Blender --version 5.2.3
+winget install -e --id Google.Chrome
+winget install -e --id Gyan.FFmpeg
+winget install -e --id Python.Python.3.13
+winget install -e --id Git.Git
+```
+
+**Linux**, on Debian or Ubuntu. Unpack Blender 5.2 from [blender.org](https://www.blender.org/download/releases/5-2/) in your home folder and get Chrome from its website. Ubuntu's own Chromium is a Snap and does not work here.
+
+```sh
+sudo apt install ffmpeg espeak-ng python3 git
+```
 
 #### Install
 
-1. **Get the skill.** Clone it into the skills folder of your AI agent. `~/.agents/skills` works for Codex and Gemini CLI, `~/.claude/skills` for Claude Code. For another agent, look up its folder and change the first line. The new folder must be called `block-director`.
+The commands are the same in every terminal, also in PowerShell. On Windows, type `python` or `py` where you read `python3`.
+
+1. **Get the skill.** Clone it into the skills folder of your AI agent. `.agents/skills` works for Codex and Gemini CLI, `.claude/skills` for Claude Code. For another agent, look up its folder and change both lines. The new folder must be called `block-director`.
 
    ```sh
-   mkdir -p ~/.agents/skills && cd ~/.agents/skills
-   git clone https://github.com/kyleooi443/block-director
+   git clone https://github.com/kyleooi443/block-director "$HOME/.agents/skills/block-director"
+   cd "$HOME/.agents/skills/block-director"
    ```
 
 2. **Get the textures.** Stay in the same terminal window. They are free (CC0) and not in the repo. The script downloads 35 files, 81 MB, from Poly Haven and checks each one.
 
    ```sh
-   python3 block-director/scripts/get_textures.py --yes
+   python3 scripts/get_textures.py --yes
    ```
 
-3. **Check that it works.** This makes a test film and draws small pictures of the six demo shots. It took about half a minute on the test Mac.
+3. **Check that it works.** This makes a test film and draws small pictures of the six demo shots. It took about half a minute on the test computer.
 
    ```sh
-   sh block-director/scripts/new_film.sh ~/Movies/block-director-test "Test"
-   cd ~/Movies/block-director-test
-   sh run.sh voice scratch && sh run.sh animatic timing && sh run.sh film set yard && sh run.sh film sheet yard
-   open animatic/sheet
+   python3 scripts/new_film.py "$HOME/block-director-test" "Test"
+   cd "$HOME/block-director-test"
+   python3 run.py voice scratch
+   python3 run.py animatic timing
+   python3 run.py film set yard
+   python3 run.py film sheet yard
    ```
 
-   If you see two men at a wooden gate, everything works. You can delete the test folder.
+   Open the pictures in `animatic/sheet`. If you see two men at a wooden gate, everything works. You can delete the test folder.
 
 #### Make your first film
 
@@ -93,7 +122,8 @@ The skill has no brand of its own. It asks for your name, topic, tone, opening l
 
 #### Honest limits
 
-- **Rendering is slow.** The full render of an 85-second film took about six hours on a Mac with 8 GB of memory.
+- **Tested on macOS only.** Windows and Linux are new: the code is written for them, but no film has been made there yet.
+- **Rendering is slow.** The full render of an 85-second film took about six hours on a computer with 8 GB of memory.
 - **New places must be built.** The kit has boards, walls, roofs, trees and signs, not finished cities. Expect a few rounds of corrections.
 - **No lip sync.** Faces change expression, but mouths do not follow the words.
 - **The free voice is only for timing.** For the finished film, record your own voice or use a voice service. A service may cost money and has its own rules for publishing.
@@ -106,15 +136,15 @@ The skill has no brand of its own. It asks for your name, topic, tone, opening l
 | What you see | What to do |
 |---|---|
 | `library/polyhaven is missing` | Run step 2 of the installation. |
-| `No such file or directory` with Blender's path | Blender is not in the Applications folder. Put its path in front of the command: `BLENDER=/path/to/Blender.app/Contents/MacOS/Blender sh run.sh ...` |
-| `No such file or directory: 'ffmpeg'` | Install ffmpeg. |
-| `Cannot read file ... .blend` | The place is not built yet. Run `sh run.sh film set PLACE`. Run it again after every change in `places.py`. |
+| `Blender 5.2 was not found`, or the same for Chrome or ffmpeg | Install it. If it is in an unusual folder, set `BLENDER`, `CHROME` or `FFMPEG` to the full path of the program: `export BLENDER=/path/to/blender`, in PowerShell `$env:BLENDER = "C:\path\to\blender.exe"`. |
+| `NO VOICE` | The computer has no voice for the timing; the line says what is missing. The film is silent and its timing only an estimate until you install one. `voice align` needs one too. |
+| `Cannot read file ... .blend` | The place is not built yet. Run `python3 run.py film set PLACE`. Run it again after every change in `places.py`. |
 | `LINES differ from script.md` | The narration must be the same, word for word, in `shots.py` and `script.md`. |
-| `the script changed after the recording` | Make the voice again: `sh run.sh voice scratch`, or record the new text and run `sh run.sh voice align take.mp3`. |
+| `the script changed after the recording` | Make the voice again: `python3 run.py voice scratch`, or record the new text and run `python3 run.py voice align take.mp3`. |
 | `... pictures missing` | Render the pictures of every place before you cut the film. |
 | A changed shot still looks the same | Finished half-size and full-size pictures are kept. Delete that shot's pictures, or ask the AI to do it, and render again. |
 | `the timing changed since film/full was made` | The words or the voice changed after the full render had started. Move `film/full` away and render again. |
-| The captions have the wrong font | The font in `brand.py` is not installed on the Mac, so Chrome used another one. |
+| The captions have the wrong font | The font in `brand.py` is not installed on this computer, so Chrome used another one. |
 
 #### Licences
 

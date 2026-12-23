@@ -6,7 +6,7 @@
     blender ... -P film.py -- full bridge [34 35]                                           every frame, 1080 x 1920, into film/full
     blender ... -P film.py -- look bridge 34 35:0.8                                         like still, in final quality
 
-One place per run, one run at a time: the Mac has 8 GB. A picture that exists is not made again, so a stopped run can go on; delete a shot's pictures to renew it.
+One place per run, one run at a time: the computer had 8 GB. A picture that exists is not made again, so a stopped run can go on; delete a shot's pictures to renew it.
 """
 import bmesh, bpy, json, math, os, sys, time
 sys.dont_write_bytecode = True
@@ -133,7 +133,7 @@ def main():
     scene = bpy.context.scene
     final = mode in ("full", "look")
     settings(scene, final)
-    if not final:   # a third faster on the 8 GB Mac, and no visible loss at this size
+    if not final:   # a third faster with 8 GB of memory, and no visible loss at this size
         bpy.context.preferences.system.gl_texture_limit, scene.eevee.taa_render_samples = "CLAMP_1024", 12
     scene.render.use_persistent_data = True
     if place == "street":

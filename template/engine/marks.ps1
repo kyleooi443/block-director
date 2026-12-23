@@ -1,0 +1,14 @@
+# marks.ps1 text.txt out.wav : speaks the text with a Windows voice into a file and prints where each word starts: "W ticks position", 10 000 000 ticks a second
+param([string]$text, [string]$out)
+$ErrorActionPreference = "Stop"
+Add-Type -AssemblyName System.Speech
+$s = New-Object System.Speech.Synthesis.SpeechSynthesizer
+$voice = $s.GetInstalledVoices() | Where-Object { $_.Enabled -and $_.VoiceInfo.Culture.Name -like "en*" } | Select-Object -First 1
+if (-not $voice) { throw "no English voice is installed" }
+$s.SelectVoice($voice.VoiceInfo.Name)
+$s.SetOutputToWaveFile($out)
+Register-ObjectEvent -InputObject $s -EventName SpeakProgress -SourceIdentifier word
+$s.Speak([IO.File]::ReadAllText($text, [Text.Encoding]::UTF8))
+Start-Sleep -Milliseconds 300   # the last events arrive a little after the speech
+Get-Event -SourceIdentifier word | ForEach-Object { "W {0} {1}" -f $_.SourceEventArgs.AudioPosition.Ticks, $_.SourceEventArgs.CharacterPosition }
+$s.Dispose()

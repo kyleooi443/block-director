@@ -250,10 +250,10 @@ def lettering(big, small="", ink="#1B1512", aspect=2.4):
     out = [f'<g transform="scale({1 / aspect:.4f} 1)"><g filter="url(#r)" fill="{ink}" font-weight="900">']
     for i, t in enumerate(lines):
         y = 256 + (i - (len(lines) - 1) / 2) * 440 / len(lines) + size * 0.36
-        out.append(f'<text x="{main / 2 + 8:.0f}" y="{y:.0f}" text-anchor="middle" font-family="Marker Felt" font-size="{size:.0f}">{t}</text>')
+        out.append(f'<text x="{main / 2 + 8:.0f}" y="{y:.0f}" data-fit="{main - 16:.0f}" text-anchor="middle" font-family="Marker Felt, Segoe Print, Comic Sans MS, cursive" font-size="{size:.0f}">{t}</text>')
     h = 440 / max(3, len(small) or 1)
     for i, t in enumerate(small):
-        out.append(f'<text x="{W - 84:.0f}" y="{256 + (i - (len(small) - 1) / 2) * h * 1.04 + h * 0.36:.0f}" text-anchor="middle" font-family="YuKyokasho" font-size="{h:.0f}">{t}</text>')
+        out.append(f'<text x="{W - 84:.0f}" y="{256 + (i - (len(small) - 1) / 2) * h * 1.04 + h * 0.36:.0f}" text-anchor="middle" font-family="YuKyokasho, Yu Mincho, Yu Gothic, Noto Serif CJK JP, Noto Sans CJK JP, serif" font-size="{h:.0f}">{t}</text>')
     return ROUGH_INK + "".join(out) + "</g></g>"
 
 

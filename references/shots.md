@@ -4,7 +4,7 @@
 
 A shot starts on a word: `(line, word)`, both counted from 0. So the picture follows any new voice. Average 1.3 to 1.8 seconds, none under 0.35. A shot keeps its number for good; to cut one, set its cue to `None` and take its number out of `sounds.py`. Every camera move has a reason in brackets: follow, reveal, react. No reason, no move. Mix sizes: never three shots of the same size in a row. About a third of the shots do not move.
 
-Then `sh run.sh voice scratch` and `sh run.sh animatic timing`.
+Then `python3 run.py voice scratch` and `python3 run.py animatic timing`.
 
 ## Blocking (`blocking.py`)
 
@@ -27,7 +27,7 @@ Times run from 0 to 1 inside the shot. Places in studs. yaw 0 looks to the front
 
 ## Order of work
 
-Block five to eight shots, `film sheet`, look, correct, go on. Then `sh run.sh check` until `FAULTS 0`. A face hidden on purpose: `s.hidden = ("guard",)`. The check does not see a dull shot, a hand through a table, or an empty picture: look at the sheet for that.
+Block five to eight shots, `film sheet`, look, correct, go on. Then `python3 run.py check` until `FAULTS 0`. A face hidden on purpose: `s.hidden = ("guard",)`. The check does not see a dull shot, a hand through a table, or an empty picture: look at the sheet for that.
 
 A place that is not built yet gets a stand-in in `places.py` under its final name: a ground `panel`, plain boxes for walls and doors at the right size, `kit.sky` and one `kit.sun`. It is replaced in stage 5.
 

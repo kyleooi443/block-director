@@ -1,6 +1,6 @@
 """The sound of the film: the voice, real recordings on every action, room tone for each place and the music.
 
-    sh run.sh sound      writes audio/mix.wav and audio/captions.srt, and prints how far the voice stands above the rest
+    python3 run.py sound      writes audio/mix.wav and audio/captions.srt, and prints how far the voice stands above the rest
 
 What plays when is in sounds.py; the recordings are in audio/sfx and their sources in assets/ASSETS.md. Run it after "animatic cut half" or
 "cut full", which make animatic/voice.wav, then cut again. A sound is placed by shot and by the action time inside the shot, the same
@@ -90,7 +90,8 @@ def main():
         rest[a - 1200:a] *= np.linspace(1, 0, 1200)
     win = RATE // 2
     gaps = sorted((loud(voice[i:i + win]) - loud(rest[i:i + win]), i / RATE) for i in range(0, n - win, win) if loud(voice[i:i + win]) > -26)
-    print("voice above the rest (dB), smallest five half seconds:", [(round(float(g), 1), t) for g, t in gaps[:5]], "middle", round(float(gaps[len(gaps) // 2][0]), 1))
+    if gaps:   # none when the voice is only an estimate
+        print("voice above the rest (dB), smallest five half seconds:", [(round(float(g), 1), t) for g, t in gaps[:5]], "middle", round(float(gaps[len(gaps) // 2][0]), 1))
     raw = np.repeat((voice + rest).astype(np.float32)[:, None], 2, 1).tobytes()
     out = os.path.join(HERE, "audio", "mix.wav")
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", str(RATE), "-ac", "2", "-i", "-", "-af", "alimiter=limit=0.80:attack=2:release=60:level=disabled", "-c:a", "pcm_s16le", out], input=raw, check=True)
@@ -110,7 +111,7 @@ def srt(path):
                 part = []
         rows += [part] if part else []
     ends = [r[0][1] - 0.02 for r in rows[1:]] + [END]
-    open(path, "w").write("\n".join(f"{i}\n{stamp(r[0][1])} --> {stamp(min(e, r[-1][1] + 1.2))}\n{' '.join(w for w, _ in r)}\n" for i, (r, e) in enumerate(zip(rows, ends), 1)))
+    open(path, "w", encoding="utf-8").write("\n".join(f"{i}\n{stamp(r[0][1])} --> {stamp(min(e, r[-1][1] + 1.2))}\n{' '.join(w for w, _ in r)}\n" for i, (r, e) in enumerate(zip(rows, ends), 1)))
 
 
 if __name__ == "__main__":

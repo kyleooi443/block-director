@@ -1,17 +1,20 @@
 """Flat decals in the Roblox avatar style: faces and shirt fronts.
 
 Each decal is drawn as SVG on a 512 x 512 canvas and saved as a transparent PNG with headless
-Google Chrome, cached in engine/decals/ by a hash of the drawing. Plain Python (no bpy).
+Chrome, cached in engine/decals/ by a hash of the drawing. Plain Python (no bpy).
 
 A face canvas covers the head seen from the front: canvas width = head width, canvas centre =
 head centre. A shirt canvas covers the front of the torso. The faces are our own drawings
 in the general style of Roblox faces; they are not copies of Roblox catalog faces.
 """
-import hashlib, os, subprocess
+import hashlib, os
+import programs
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(HERE, "decals")
-CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+# a sign is lettered for a narrow font; a wider one from another system is squeezed until it fits
+FIT = ('<script>for (const t of document.querySelectorAll("text[data-fit]")) if (t.getComputedTextLength() > t.dataset.fit) {'
+       't.setAttribute("textLength", t.dataset.fit); t.setAttribute("lengthAdjust", "spacingAndGlyphs"); }</script>')
 INK, MOUTH, TONGUE, SWEAT = "#161616", "#5A1212", "#E8605A", "#9ED8FF"
 
 # face layout on the canvas; blocky.py turns these into head positions
@@ -26,19 +29,9 @@ def png(svg, px=1024):
     key = hashlib.sha1(f"{px}|{svg}".encode()).hexdigest()[:12]
     out = os.path.join(CACHE, key + ".png")
     if not os.path.exists(out):
-        src = os.path.join(CACHE, key + ".html")
-        with open(src, "w") as f:
-            f.write('<!DOCTYPE html><html><body style="margin:0;background:transparent">'
-                    f'<svg xmlns="http://www.w3.org/2000/svg" width="{px}" height="{px}" viewBox="0 0 512 512">'
-                    f'{svg}</svg></body></html>')
-        subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--use-mock-keychain",
-                        "--no-first-run", "--user-data-dir=" + os.path.join(CACHE, ".chrome"),
-                        "--force-device-scale-factor=1", f"--window-size={px},{px}",
-                        "--default-background-color=00000000", "--screenshot=" + out, "file://" + src],
-                       check=True, capture_output=True, timeout=120)
-        os.remove(src)
-        if not os.path.exists(out):
-            raise RuntimeError("Chrome wrote no decal for " + key)
+        programs.draw('<!DOCTYPE html><html><body style="margin:0;background:transparent">'
+                      f'<svg xmlns="http://www.w3.org/2000/svg" width="{px}" height="{px}" viewBox="0 0 512 512">'
+                      f'{svg}</svg>{FIT}</body></html>', out, px, px, os.path.join(CACHE, ".chrome"), "--default-background-color=00000000")
     return out
 
 
@@ -272,11 +265,11 @@ def shirt_svg(style, trim="#7A1A12", belt=None):
 
 if __name__ == "__main__":
     # contact sheet of every face and shirt, for checking the drawings by eye
-    cells = [f'<div><img src="{png(face_svg(k), 256)}"><p>{k}</p></div>' for k in FACES]
-    cells += [f'<div style="background:#8A8F99"><img src="{png(shirt_svg(k, "#7A1A12" if k != "coat" else "#D9A62E", "#A32418"), 256)}"><p>{k}</p></div>'
+    cells = [f'<div><img src="{programs.url(png(face_svg(k), 256))}"><p>{k}</p></div>' for k in FACES]
+    cells += [f'<div style="background:#8A8F99"><img src="{programs.url(png(shirt_svg(k, "#7A1A12" if k != "coat" else "#D9A62E", "#A32418"), 256))}"><p>{k}</p></div>'
               for k in ("rubakha", "kaftan", "coat", "apron", "suit", "hanten")]
     out = os.path.join(CACHE, "sheet.html")
-    with open(out, "w") as f:
+    with open(out, "w", encoding="utf-8") as f:
         f.write('<html><body style="margin:20px;font:16px Arial;display:grid;grid-template-columns:repeat(6,256px);gap:12px">'
                 + "".join(c.replace("<div>", '<div style="background:#F2C48D">') for c in cells) + "</body></html>")
     print(out)

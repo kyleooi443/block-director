@@ -1,0 +1,59 @@
+# Makes a small film on Windows, Linux and macOS, without textures and without rendering. See .github/check.py
+name: test
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+env:
+  VERSION: 5.2.6
+jobs:
+  film:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, file: windows-x64.zip, program: blender.exe }
+          - { os: ubuntu-latest, file: linux-x64.tar.xz, program: blender }
+          - { os: macos-latest, file: macos-arm64.dmg, program: Blender.app/Contents/MacOS/Blender }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: ffmpeg and a voice (Windows and macOS have one)
+        run: |
+          case "$RUNNER_OS" in
+            Windows) choco install ffmpeg -y --no-progress ;;
+            macOS) brew install ffmpeg ;;
+            Linux) sudo apt-get update
+                   sudo apt-get install -y ffmpeg espeak-ng libegl1 libgl1 libsm6 libxfixes3 libxi6 libxkbcommon0 libxrender1 libxxf86vm1 ;;
+          esac
+      - uses: actions/cache@v6
+        id: blender
+        with:
+          path: .blender
+          key: blender-${{ env.VERSION }}-${{ matrix.file }}
+      - name: Blender from blender.org
+        if: steps.blender.outputs.cache-hit != 'true'
+        run: |
+          name="blender-$VERSION-${{ matrix.file }}"
+          site="https://download.blender.org/release/Blender${VERSION%.*}"
+          curl -fsSL --retry 3 -O "$site/$name" -O "$site/blender-$VERSION.sha256"
+          grep "$name" "blender-$VERSION.sha256" | shasum -a 256 -c -
+          case "$name" in
+            *.zip) unzip -q "$name" && mv "${name%.zip}" .blender ;;
+            *.tar.xz) tar -xf "$name" && mv "${name%.tar.xz}" .blender ;;
+            *.dmg) hdiutil attach -nobrowse -readonly -mountpoint mnt "$name" && mkdir .blender && cp -R mnt/Blender.app .blender/ && hdiutil detach mnt ;;
+          esac
+      - name: Compile every file
+        run: git ls-files -z "*.py" | xargs -0 python -m py_compile
+      - name: Make a small film
+        env:
+          BLENDER: ${{ github.workspace }}/.blender/${{ matrix.program }}
+        run: |
+          mkdir -p library/polyhaven
+          python .github/check.py

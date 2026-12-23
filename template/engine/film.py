@@ -1,12 +1,12 @@
-"""Films the shots of blocking.py in the places of places.py. Run it through run.sh, which finds Blender.
+"""Films the shots of blocking.py in the places of places.py. Run it through run.py, which finds Blender.
 
-    sh run.sh film set yard                 build a place, melt it together, keep it in film/cache (again after every change to places.py)
-    sh run.sh film sheet yard [1 2]         three small pictures of each shot: first, middle, last
-    sh run.sh film rough yard [1 2]         every second frame, small and quick, for the animatic
-    sh run.sh film still yard 1 2:0.8       one half-size picture of a shot, at the middle or at a share of its length
-    sh run.sh film look yard 1 2:0.8        the same in final quality
-    sh run.sh film half yard [1 2]          every frame, 540 x 960
-    sh run.sh film full yard [1 2]          every frame, 1080 x 1920
+    python3 run.py film set yard                 build a place, melt it together, keep it in film/cache (again after every change to places.py)
+    python3 run.py film sheet yard [1 2]         three small pictures of each shot: first, middle, last
+    python3 run.py film rough yard [1 2]         every second frame, small and quick, for the animatic
+    python3 run.py film still yard 1 2:0.8       one half-size picture of a shot, at the middle or at a share of its length
+    python3 run.py film look yard 1 2:0.8        the same in final quality
+    python3 run.py film half yard [1 2]          every frame, 540 x 960
+    python3 run.py film full yard [1 2]          every frame, 1080 x 1920
 
 One place per run and one run at a time: 8 GB of memory is not enough for two. A half or full picture that exists is not made again, so a
 stopped run can go on; delete a shot's pictures to renew it. A run keeps the code it started with.

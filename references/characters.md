@@ -28,4 +28,4 @@ The dog (`shot.dog`) can stand, sit, lie, put his paws up, pull, trot and chew. 
 
 ## Show
 
-Block the cast as `shot1` and `shot2` in `blocking.py`, on the demo's `yard`; then `sh run.sh film set yard` and `sh run.sh film look yard 1 2`. The pictures are in `film/look/`. Show the main people side by side, facing the lens, and the hero in three-quarter view with a prop. Ask about proportions, colours and who is who.
+Block the cast as `shot1` and `shot2` in `blocking.py`, on the demo's `yard`; then `python3 run.py film set yard` and `python3 run.py film look yard 1 2`. The pictures are in `film/look/`. Show the main people side by side, facing the lens, and the hero in three-quarter view with a prop. Ask about proportions, colours and who is who.

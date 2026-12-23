@@ -7,12 +7,12 @@ inside its panel, to bring a face into view. Y is the title's centre (default: t
 until it fits on one line. Font, colours and the stamp come from THUMBNAIL in brand.py; "" as STAMP leaves it out.
 Rendered with Google Chrome in headless mode.
 """
-import html, os, subprocess, sys, tempfile
+import html, os, shutil, sys, tempfile
 sys.dont_write_bytecode = True
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]
+import programs
 from brand import THUMBNAIL as LOOK
 
-CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 W, H = 1080, 1920
 
 
@@ -20,12 +20,13 @@ def page(line1, line2, stamp, frames, title_y):
     panel_h = H // len(frames)
     panels = "".join(
         f'<div class="p" style="top:{k * panel_h}px;height:{panel_h}px;'
-        f'background-image:url(\'file://{os.path.abspath(f)}\');background-position:0 -{shift}px"></div>'
+        f'background-image:url(\'{programs.url(f)}\');background-position:0 -{shift}px"></div>'
         for k, (f, shift) in enumerate(frames))
     e, dark = html.escape, LOOK["dark"]
     box = LOOK["stamp"] if stamp else None
     corner = f'<div class="stamp" style="color:{box["colour"]};background:{box["background"]};border-color:{box["colour"]}">{e(stamp)}</div>' if box else ""
     return f"""<!doctype html><html><head><style>
+@font-face {{ font-family:"Arial Black"; src:local("Arial Black"), local("Liberation Sans Bold"), local("DejaVu Sans Bold"); }}   /* Linux has no Arial Black */
 body {{ margin:0; width:{W}px; height:{H}px; overflow:hidden; background:{dark}; position:relative;
        font-family:{LOOK["font"]}, sans-serif; }}
 .p {{ position:absolute; left:0; width:{W}px; background-size:{W}px auto; background-repeat:no-repeat; }}
@@ -53,14 +54,13 @@ def main(out, line1, line2, stamp, *frames):
     frames = [f for f in frames if not f.startswith("--")]
     frames = [(f.rsplit(":", 1)[0], int(f.rsplit(":", 1)[1])) if ":" in f else (f, 0) for f in frames]
     assert 1 <= len(frames) <= 2 and all(os.path.exists(f) for f, _ in frames), frames
-    with tempfile.TemporaryDirectory() as tmp:
-        src = os.path.join(tmp, "thumb.html")
-        open(src, "w").write(page(line1, line2, stamp, frames, title_y))
-        subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-device-scale-factor=1",
-                        "--use-mock-keychain", "--no-first-run", f"--user-data-dir={tmp}/profile",
-                        "--allow-file-access-from-files", f"--window-size={W},{H}",
-                        f"--screenshot={os.path.abspath(out)}", f"file://{src}"],
-                       check=True, capture_output=True, timeout=120)
+    tmp = tempfile.mkdtemp()
+    try:
+        picture = os.path.join(tmp, "thumb" + os.path.splitext(out)[1])
+        programs.draw(page(line1, line2, stamp, frames, title_y), picture, W, H, os.path.join(tmp, "profile"), "--allow-file-access-from-files")
+        shutil.copyfile(picture, out)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)   # Windows may still hold a file of the browser
     print("WROTE", out)
 
 

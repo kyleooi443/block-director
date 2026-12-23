@@ -58,7 +58,8 @@ def line_of(shot):
 
 
 if __name__ == "__main__":   # self-check: the lines are the script, the cues are in order, every word is in one shot
-    text = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "script.md")).read().split("## Narration")[1].split("\n## ")[0]
+    sys.stdout.reconfigure(encoding="utf-8")   # for Windows
+    text = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "script.md"), encoding="utf-8").read().split("## Narration")[1].split("\n## ")[0]
     script = " ".join(r for r in re.findall(r"^\|.*?\|.*?\| (.+?) \|$", text, re.M) if not r.startswith(("Line", "---", "(")))
     assert " ".join(x for x in LINES if isinstance(x, str)) == script, "LINES differ from script.md"
     cues = [s["cue"] for s in SHOTS]

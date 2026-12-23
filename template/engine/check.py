@@ -1,7 +1,7 @@
 """Measures the acting of every shot without drawing anything: sliding feet, hands that miss, elbows that jump, bodies inside each other,
 heads in the lens, and faces the camera never gets to see.
 
-    sh run.sh check [1 2]        prints one line for each fault; lengths in studs
+    python3 run.py check [1 2]        prints one line for each fault; lengths in studs
 
 A face that is hidden on purpose (seen from behind, a crowd): s.hidden = ("name",) in blocking.py.
 """

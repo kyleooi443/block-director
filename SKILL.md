@@ -11,16 +11,18 @@ You are the AI director. The user is the human director: they decide, you make. 
 
 ## Start
 
-**Continuing:** a folder with `shots.py`, `blocking.py` and `engine/` was started with this skill. Read its `PROGRESS.md` and `brand.py`, and go on with the current stage. If a folder of theirs has other code, leave that code alone.
+**Continuing:** a folder with `shots.py`, `blocking.py` and `engine/` was started with this skill. An older one has `run.sh` instead of `run.py`: there, type `sh run.sh` with the same words. Read its `PROGRESS.md` and `brand.py`, and go on with the current stage. If a folder of theirs has other code, leave that code alone.
+
+**On every system:** the commands are the same on macOS, Windows and Linux. On Windows, type `python` or `py` for `python3`, and run one command at a time: Windows PowerShell has no `&&`.
 
 **A new film:** (commands run from this skill's folder)
 
 1. Brand (`references/brand.md`). Skip it if they already have a `brand.py`.
 2. If there is no approved script yet, write that (`references/script.md`). Nothing is built before the script is approved.
-3. `sh scripts/new_film.sh FOLDER "Title" path/to/brand.py`. Ask where their films should live and give the full path: a relative one lands inside this skill. It copies the engine, a six-shot demo, textures, sounds and the brand. It downloads and installs nothing. If it says the textures are missing, `scripts/get_textures.py` fetches them (81 MB, ask first).
-4. In the new folder: `sh run.sh voice scratch && sh run.sh animatic timing && sh run.sh film set yard && sh run.sh film sheet yard`. If the demo's pictures appear in `animatic/sheet/`, the machine works. Then replace the demo's data with the film's.
+3. `python3 scripts/new_film.py FOLDER "Title" path/to/brand.py`. Ask where their films should live and give the full path: a relative one lands inside this skill. It copies the engine, a six-shot demo, textures, sounds and the brand. It downloads and installs nothing. If it says the textures are missing, `scripts/get_textures.py` fetches them (81 MB, ask first).
+4. In the new folder: `python3 run.py voice scratch`, then `animatic timing`, `film set yard` and `film sheet yard` in the same way. If the demo's pictures appear in `animatic/sheet/`, the machine works. Then replace the demo's data with the film's.
 
-It needs a Mac with Blender 5.2, Google Chrome, ffmpeg and Apple's command line tools (`swiftc`). If one is missing, ask before installing.
+It needs Blender 5.2, Google Chrome (or Edge or Chromium), ffmpeg and Python 3; the README has the install commands for each system. `run.py` finds them and names what is missing; `BLENDER`, `CHROME` or `FFMPEG` set to a full path overrides it. The scratch voice needs Apple's command line tools on macOS, an English system voice on Windows, `espeak-ng` on Linux. If something is missing, ask before installing. When `voice scratch` prints `NO VOICE`, the film is silent and its word times are only an estimate: tell the user. Only macOS has been tested with whole films; on Windows and Linux check every step's result, and say so.
 
 ## Stages
 
@@ -62,9 +64,9 @@ At a gate: send the file itself, say in two or three plain sentences what you ma
 | `blocking.py` | acting and camera, one function a shot |
 | `sounds.py` | which recording plays when |
 
-| Command (`sh run.sh ...`) | Does |
+| Command (`python3 run.py ...`) | Does |
 |---|---|
-| `voice scratch`, `voice align take.mp3` | free Mac voice for the animatic; word times of the real recording, which lies in `audio/vo/` |
+| `voice scratch`, `voice align take.mp3` | free computer voice for the animatic; word times of the real recording, which lies in `audio/vo/` |
 | `animatic timing`, `animatic cut [half or full]` | timing and `storyboard.md`; the film with captions: `animatic/animatic.mp4`, `film/preview-half.mp4`, `film/preview-full.mp4` |
 | `film set PLACE` | builds a place. Run it again after every change in `places.py` |
 | `film sheet`, `rough`, `still`, `look`, `half`, `full` + PLACE `[shots]` | pictures, from quick to final |
