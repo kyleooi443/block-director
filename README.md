@@ -1,6 +1,9 @@
-<p align="center"><img src="assets/logo.svg" width="110" alt=""></p>
-
-<h3 align="center">Block Director</h3>
+<h3 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg">
+    <img src="assets/header-light.svg" width="300" alt="Block Director">
+  </picture>
+</h3>
 
 Block Director is an AI skill that turns your story into a vertical 3D Short with block-style characters. The AI writes, builds, animates and renders the film in Blender, and you approve every stage before the next one starts.
 
@@ -87,7 +90,7 @@ The skill has no brand of its own. It asks for your name, topic, tone, opening l
 | `library/sfx/` | 24 sound recordings and their credits |
 | `library/polyhaven/` | The textures, after you have downloaded them |
 | `examples/dog-shogun/` | Script and code of a finished 85-second film, to read. It does not run on its own. |
-| `assets/` | The logo |
+| `assets/` | The logo and the header |
 
 #### Honest limits
 
