@@ -68,7 +68,7 @@ def ask(cmd):
     except FileNotFoundError:
         raise NoVoice(f"{cmd[0]} is not installed")
     except subprocess.CalledProcessError as e:
-        raise NoVoice(f"{os.path.basename(cmd[0])} failed: " + (e.stderr.strip().splitlines() or ["no message"])[0])
+        raise NoVoice(f"{os.path.basename(cmd[0])} failed with code {e.returncode}: " + " ".join((e.stderr.strip() or e.stdout.strip() or "no message").split())[:300])
 
 
 # Each of these speaks one line into a wav file and returns {position of a word in the text: second it starts}
