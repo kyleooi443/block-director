@@ -23,10 +23,8 @@ It uses the open [Agent Skills](https://agentskills.io) format, so it is made fo
 |---|---|
 | An AI coding agent that supports [Agent Skills](https://agentskills.io) | It must be able to run commands and look at pictures. |
 | [Blender 5.2](https://www.blender.org/download/releases/5-2/) | Tested with 5.2.0. |
-| [Google Chrome](https://www.google.com/chrome/) | It draws the captions, faces, signs and thumbnail. Microsoft Edge or Chromium works too. |
 | [ffmpeg](https://ffmpeg.org/download.html) | It cuts the film and mixes the sound. |
 | [Python 3](https://www.python.org/downloads/) | 3.9 or newer. |
-| A computer voice | For the timing before the real voice is recorded. English Windows has one; the commands below add what macOS and Linux need. |
 | Disk space | 81 MB for the textures, plus up to 100 MB for each film before its pictures are rendered. |
 
 **macOS**, with [Homebrew](https://brew.sh). The last line installs Apple's command line tools, which the timing voice needs.
