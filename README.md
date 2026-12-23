@@ -120,7 +120,7 @@ The skill has no brand of its own. It asks for your name, topic, tone, opening l
 
 #### Honest limits
 
-- **Tested on macOS only.** Windows and Linux are new: the code is written for them, but no film has been made there yet.
+- **Whole films have only been made on macOS.** On Windows and Linux, automatic tests cover the timing voice, captions, sound and thumbnail, but not the 3D rendering.
 - **Rendering is slow.** The full render of an 85-second film took about six hours on a computer with 8 GB of memory.
 - **New places must be built.** The kit has boards, walls, roofs, trees and signs, not finished cities. Expect a few rounds of corrections.
 - **No lip sync.** Faces change expression, but mouths do not follow the words.
