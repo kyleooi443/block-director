@@ -43,9 +43,9 @@ jobs:
           name="blender-$VERSION-${{ matrix.file }}"
           site="https://download.blender.org/release/Blender${VERSION%.*}"
           curl -fsSL --retry 3 -O "$site/$name" -O "$site/blender-$VERSION.sha256"
-          grep "$name" "blender-$VERSION.sha256" | shasum -a 256 -c -
+          python -c "import hashlib, sys; sys.exit(hashlib.sha256(open(sys.argv[1], 'rb').read()).hexdigest() + '  ' + sys.argv[1] not in open(sys.argv[2]).read())" "$name" "blender-$VERSION.sha256"
           case "$name" in
-            *.zip) unzip -q "$name" && mv "${name%.zip}" .blender ;;
+            *.zip) python -m zipfile -e "$name" . && mv "${name%.zip}" .blender ;;
             *.tar.xz) tar -xf "$name" && mv "${name%.tar.xz}" .blender ;;
             *.dmg) hdiutil attach -nobrowse -readonly -mountpoint mnt "$name" && mkdir .blender && cp -R mnt/Blender.app .blender/ && hdiutil detach mnt ;;
           esac
@@ -56,4 +56,7 @@ jobs:
           BLENDER: ${{ github.workspace }}/.blender/${{ matrix.program }}
         run: |
           mkdir -p library/polyhaven
-          python .github/check.py
+          python .github/check.py 2>&1 | tee check.log || {
+            echo "::error::$(tail -c 3000 check.log | tr -d '\r' | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"   # readable without signing in
+            exit 1
+          }
