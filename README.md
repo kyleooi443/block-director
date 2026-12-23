@@ -1,9 +1,6 @@
-<h1 align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg">
-    <img src="assets/header-light.svg" width="620" alt="Block Director">
-  </picture>
-</h1>
+<p align="center"><img src="assets/logo.svg" width="110" alt=""></p>
+
+<h3 align="center">Block Director</h3>
 
 Block Director is an AI skill that turns your story into a vertical 3D Short with block-style characters. The AI writes, builds, animates and renders the film in Blender, and you approve every stage before the next one starts.
 
@@ -11,13 +8,13 @@ It uses the open [Agent Skills](https://agentskills.io) format, so it is made fo
 
 ![Three frames from the demo film: Ivan pays the guard, holds up his beard token, and walks through the gate with a bigger beard](examples/demo.jpg)
 
-## What you get
+#### What you get
 
 - The finished film: 1080 x 1920, 30 frames a second, with narration, captions, sound effects and music
 - A thumbnail, a title, a description and a comment to pin
 - The whole film as a folder you can change: script, characters, places, camera, sound
 
-## What you need
+#### What you need
 
 | | Notes |
 |---|---|
@@ -29,7 +26,7 @@ It uses the open [Agent Skills](https://agentskills.io) format, so it is made fo
 | Apple's command line tools | `xcode-select --install`. They also bring Python 3. |
 | Disk space | 81 MB for the textures, plus up to 100 MB for each film before its pictures are rendered. |
 
-## Install
+#### Install
 
 1. **Get the skill.** Clone it into the skills folder of your AI agent. `~/.agents/skills` works for Codex and Gemini CLI, `~/.claude/skills` for Claude Code. For another agent, look up its folder and change the first line. The new folder must be called `block-director`.
 
@@ -55,7 +52,7 @@ It uses the open [Agent Skills](https://agentskills.io) format, so it is made fo
 
    If you see two men at a wooden gate, everything works. You can delete the test folder.
 
-## Make your first film
+#### Make your first film
 
 Start a new session with your AI agent and say what the story is:
 
@@ -75,11 +72,11 @@ The AI first asks about your brand and then goes through these stages. At the en
 
 Ask for changes early. Before the full render a change costs little; after it, a change can cost hours. To go on another day, open your AI agent in the film's folder and ask it to continue: `PROGRESS.md` records where you stopped. You upload the film yourself.
 
-## Set your brand
+#### Set your brand
 
 The skill has no brand of its own. It asks for your name, topic, tone, opening line, colours, fonts and voice, and saves the answers in one file, `brand.py`. Keep that file next to your films and use it again for the next one. You can also edit it by hand; [template/brand.py](template/brand.py) explains every field.
 
-## What is in the folders
+#### What is in the folders
 
 | Path | What it is |
 |---|---|
@@ -90,9 +87,9 @@ The skill has no brand of its own. It asks for your name, topic, tone, opening l
 | `library/sfx/` | 24 sound recordings and their credits |
 | `library/polyhaven/` | The textures, after you have downloaded them |
 | `examples/dog-shogun/` | Script and code of a finished 85-second film, to read. It does not run on its own. |
-| `assets/` | The logo and the header |
+| `assets/` | The logo |
 
-## Honest limits
+#### Honest limits
 
 - **Rendering is slow.** The full render of an 85-second film took about six hours on a Mac with 8 GB of memory.
 - **New places must be built.** The kit has boards, walls, roofs, trees and signs, not finished cities. Expect a few rounds of corrections.
@@ -102,7 +99,7 @@ The skill has no brand of its own. It asks for your name, topic, tone, opening l
 - **The only animal is a dog.** Any other animal needs a new rig.
 - **The AI sees stills, not motion, and cannot hear.** Watch and listen to every version yourself.
 
-## Common problems
+#### Common problems
 
 | What you see | What to do |
 |---|---|
@@ -117,7 +114,7 @@ The skill has no brand of its own. It asks for your name, topic, tone, opening l
 | `the timing changed since film/full was made` | The words or the voice changed after the full render had started. Move `film/full` away and render again. |
 | The captions have the wrong font | The font in `brand.py` is not installed on the Mac, so Chrome used another one. |
 
-## Licences
+#### Licences
 
 - **Textures, plants, stones and sky:** [Poly Haven](https://polyhaven.com/license), CC0. No credit is needed.
 - **Sounds:** Wikimedia Commons, public domain or CC0, except three that are CC BY. If your film uses `koto.ogg`, `sneaky.mp3` or `gravel.mp3`, put the credit line from [library/sfx/CREDITS.md](library/sfx/CREDITS.md) in the description. The demo uses `sneaky.mp3` and `gravel.mp3`.
