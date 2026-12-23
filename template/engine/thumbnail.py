@@ -7,7 +7,7 @@ inside its panel, to bring a face into view. Y is the title's centre (default: t
 until it fits on one line. Font, colours and the stamp come from THUMBNAIL in brand.py; "" as STAMP leaves it out.
 Rendered with Google Chrome in headless mode.
 """
-import html, os, shutil, sys, tempfile
+import html, os, re, shutil, sys, tempfile
 sys.dont_write_bytecode = True
 sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]
 import programs
@@ -52,7 +52,7 @@ body {{ margin:0; width:{W}px; height:{H}px; overflow:hidden; background:{dark};
 def main(out, line1, line2, stamp, *frames):
     title_y = next((int(f.split("=")[1]) for f in frames if f.startswith("--title-y=")), H // 2)
     frames = [f for f in frames if not f.startswith("--")]
-    frames = [(f.rsplit(":", 1)[0], int(f.rsplit(":", 1)[1])) if ":" in f else (f, 0) for f in frames]
+    frames = [(m[1], int(m[2])) if (m := re.fullmatch(r"(.+):(-?\d+)", f)) else (f, 0) for f in frames]   # a Windows path has a colon too
     assert 1 <= len(frames) <= 2 and all(os.path.exists(f) for f, _ in frames), frames
     tmp = tempfile.mkdtemp()
     try:

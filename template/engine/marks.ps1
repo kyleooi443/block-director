@@ -1,4 +1,4 @@
-# marks.ps1 text.txt out.wav : speaks the text with a Windows voice into a file and prints where each word starts: "W ticks position", 10 000 000 ticks a second
+# marks.ps1 text.txt out.wav : speaks the text with a Windows voice into a file and prints where each word starts: "W ticks position", 10 000 000 ticks a second. "END" says that all went well: PowerShell may still leave with an error code afterwards
 param([string]$text, [string]$out)
 $ErrorActionPreference = "Stop"
 Add-Type -AssemblyName System.Speech
@@ -11,4 +11,5 @@ Register-ObjectEvent -InputObject $s -EventName SpeakProgress -SourceIdentifier 
 $s.Speak([IO.File]::ReadAllText($text, [Text.Encoding]::UTF8))
 Start-Sleep -Milliseconds 300   # the last events arrive a little after the speech
 Get-Event -SourceIdentifier word | ForEach-Object { "W {0} {1}" -f $_.SourceEventArgs.AudioPosition.Ticks, $_.SourceEventArgs.CharacterPosition }
-$s.Dispose()
+$s.Dispose()   # closes the wav file
+"END"

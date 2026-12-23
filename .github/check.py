@@ -45,7 +45,7 @@ if "NO VOICE" in run("run.py", "voice", "scratch"):
     wav, ps = os.path.join(tmp, "say.wav"), ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass"]
     for cmd in {"win32": (ps + ["-File", "engine/marks.ps1", text, wav],
                           ps + ["-Command", "Add-Type -AssemblyName System.Speech; (New-Object System.Speech.Synthesis.SpeechSynthesizer).GetInstalledVoices() | % { $_.VoiceInfo.Name + ' ' + $_.VoiceInfo.Culture.Name + ' ' + $_.Enabled }"]),
-                "darwin": (["audio/marks", "Here, a beard costs money.", wav], ["sh", "-c", "say -v '?' | grep Samantha"])}.get(sys.platform, ()):
+                "darwin": (["audio/marks", "Here, a beard costs money.", wav], ["sh", "-c", "sw_vers; say -v '?' | grep Samantha"])}.get(sys.platform, ()):
         done = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True, errors="replace")
         problems.append(f"{cmd[-1][:40]} gave code {done.returncode}: {done.stdout[:500]} {done.stderr[:700]}")
 with open("audio/vo.json") as f:

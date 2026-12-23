@@ -61,14 +61,15 @@ class NoVoice(Exception):
     """This computer cannot read the text aloud; the message says why."""
 
 
-def ask(cmd):
-    """What a program prints."""
+def ask(cmd, end=None):
+    """What a program prints. One that prints end as its last line has succeeded, whatever its exit code."""
     try:
-        return subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True, errors="replace", check=True).stdout
+        e = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True, errors="replace")
     except FileNotFoundError:
         raise NoVoice(f"{cmd[0]} is not installed")
-    except subprocess.CalledProcessError as e:
+    if e.stdout.split()[-1:] != [end] if end else e.returncode:
         raise NoVoice(f"{os.path.basename(cmd[0])} failed with code {e.returncode}: " + " ".join((e.stderr.strip() or e.stdout.strip() or "no message").split())[:300])
+    return e.stdout
 
 
 # Each of these speaks one line into a wav file and returns {position of a word in the text: second it starts}
@@ -88,7 +89,7 @@ def mac(text, wav):
 def windows(text, wav):
     with open(wav + ".txt", "w", encoding="utf-8") as f:   # a file, so that no quote or accent is lost on the command line
         f.write(text)
-    said = ask(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", os.path.join(ENGINE, "marks.ps1"), wav + ".txt", wav])
+    said = ask(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", os.path.join(ENGINE, "marks.ps1"), wav + ".txt", wav], end="END")
     return {int(p): int(t) / 1e7 for t, p in re.findall(r"^W (\d+) (\d+)", said, re.M)}
 
 
