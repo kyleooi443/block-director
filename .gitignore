@@ -1,0 +1,5 @@
+library/polyhaven/
+template/engine/decals/
+.DS_Store
+__pycache__/
+*.pyc

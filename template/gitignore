@@ -1,0 +1,12 @@
+.env
+.DS_Store
+__pycache__/
+film/
+animatic/
+audio/vo/
+audio/marks
+audio/mix.wav
+assets/polyhaven/
+engine/decals/
+*.blend
+*.blend1
