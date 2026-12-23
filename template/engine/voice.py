@@ -125,7 +125,7 @@ def linux(text, wav):
     lib.espeak_Terminate()
     with wave.open(wav, "wb") as w:
         w.setparams((1, 2, rate, 0, "NONE", ""))
-        w.writeframes(b"".join(sound))
+        w.writeframes(b"".join(sound) + bytes(2 * (rate // 5)))   # it stops at once, but align needs the pause that a reader makes after a sentence
     first = min(when, default=0)   # it counts the characters from 1
     return {p - first: t for p, t in when.items()}
 

@@ -2,7 +2,7 @@
 
 To use another copy, set BLENDER, CHROME or FFMPEG to the full path of the program. Edge and Chromium draw the same way as Chrome.
 """
-import functools, glob, os, pathlib, shutil, subprocess, sys, time
+import contextlib, functools, glob, os, pathlib, shutil, subprocess, sys, time
 
 if hasattr(sys.stdout, "reconfigure"):   # Windows gives a pipe an old encoding, in which some names and signs cannot be printed
     sys.stdout.reconfigure(encoding="utf-8")
@@ -63,11 +63,15 @@ def draw(html, out, w, h, profile, *flags):
         subprocess.run(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120)
         end = time.time() + 5
         while time.time() < end:   # on Windows the browser may come back before the picture is whole
-            if os.path.exists(part):
+            try:
                 with open(part, "rb") as f:
-                    if f.read().endswith((b"IEND\xaeB`\x82", b"\xff\xd9")):
-                        os.replace(part, out)
+                    whole = f.read().endswith((b"IEND\xaeB`\x82", b"\xff\xd9"))
+                if whole:
+                    os.replace(part, out)
+                    with contextlib.suppress(PermissionError):
                         os.remove(src)
-                        return
+                    return
+            except (FileNotFoundError, PermissionError):   # not there yet, or Windows says that the browser still holds it
+                pass
             time.sleep(0.1)
     sys.exit(f"The browser drew no picture. Run this to see why:\n{subprocess.list2cmdline(cmd)}")

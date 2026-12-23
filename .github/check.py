@@ -2,7 +2,7 @@
 
 It needs Blender 5.2, Chrome, ffmpeg and a voice, and a folder library/polyhaven, which may be empty. Blender draws nothing here.
 """
-import glob, json, os, shutil, subprocess, sys, tempfile
+import atexit, glob, json, os, shutil, subprocess, sys, tempfile
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(REPO, "template", "engine"))
@@ -36,6 +36,7 @@ run("run.py", "voice", "nonsense", fails=True)
 run("run.py", "act")
 
 problems = []   # of the voice: the other steps do not need it, so they are still tried
+atexit.register(lambda: print("VOICE:", *problems or ["no problems"], sep="\n"))   # last, so that it is always in the part of the output that GitHub shows
 if "NO VOICE" in run("run.py", "voice", "scratch"):
     problems.append("no voice")
     text = os.path.join(tmp, "say.txt")
@@ -44,7 +45,7 @@ if "NO VOICE" in run("run.py", "voice", "scratch"):
     wav, ps = os.path.join(tmp, "say.wav"), ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass"]
     for cmd in {"win32": (ps + ["-File", "engine/marks.ps1", text, wav],
                           ps + ["-Command", "Add-Type -AssemblyName System.Speech; (New-Object System.Speech.Synthesis.SpeechSynthesizer).GetInstalledVoices() | % { $_.VoiceInfo.Name + ' ' + $_.VoiceInfo.Culture.Name + ' ' + $_.Enabled }"]),
-                "darwin": (["audio/marks", "Here, a beard costs money.", wav], ["sh", "-c", "say -v '?' | grep en_"])}.get(sys.platform, ()):
+                "darwin": (["audio/marks", "Here, a beard costs money.", wav], ["sh", "-c", "say -v '?' | grep Samantha"])}.get(sys.platform, ()):
         done = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True, errors="replace")
         problems.append(f"{cmd[-1][:40]} gave code {done.returncode}: {done.stdout[:500]} {done.stderr[:700]}")
 with open("audio/vo.json") as f:
@@ -92,4 +93,4 @@ os.chdir(REPO)
 shutil.rmtree(tmp, ignore_errors=True)
 print("ALL STEPS RAN on", sys.platform)
 if problems:
-    sys.exit("but the voice has problems:\n" + "\n".join(problems))
+    sys.exit("but the voice has problems")
